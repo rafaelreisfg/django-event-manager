@@ -1,0 +1,16 @@
+{% extends 'base_eventos.html' %}
+{% block title %}Novo Evento{% endblock %}
+{% block content %}
+    <h1 class="mt-5">Cadastrar Novo Evento</h1>
+    <hr>
+    {% if error %}<p>{{ error }}</p>{% endif %}
+    <form action="{% url 'novo_evento' %}" method="POST">
+        {% csrf_token %}
+        {% include 'includes/form.html' %}
+        <div class="d-flex justify-content-start- mt-5 mb-5">
+            <button type="submit" class="btn btn-primary">
+                Cadastrar
+            </button>
+        </div>
+    </form>
+{% endblock %}

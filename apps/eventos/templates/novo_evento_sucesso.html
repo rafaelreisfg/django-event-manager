@@ -1,0 +1,8 @@
+{% extends 'base_eventos.html' %}
+{% block title %}Evento cadastrado com sucesso!{% endblock %}
+{% block content %}
+    <script>
+        alert("Evento cadastrado com sucesso!")
+        window.location.href = "{% url 'home' %}";
+    </script>
+{% endblock %}
