@@ -1,5 +1,25 @@
 {% extends 'base_eventos.html' %}
 {% block title %}Home Page{% endblock %}
 {% block content %}
-    <h1>Eventos Home Page</h1>
+    <div class="row mt-5">
+        <h1>Olá, {{ user.username }}, bem vindo!</h1>
+    </div>
+    <hr>
+    <div class="row mt-5">
+        <h2>Lista de eventos</h2>
+        <ul>
+            {% for evento in eventos %}
+                <li>
+                    {{ evento.codigo_evento }} |
+                    {{ evento.nome }} |
+                    {{ evento.local }} |
+                    {{ evento.data_evento|date:"d/m/Y" }} |
+                    {{ evento.horario }} |
+                    <a href="{% url 'alterar_evento' evento.codigo_evento %}">Alterar</a>
+                </li>
+            {% empty %}
+                <li>Nenhum evento cadastrado.</li>
+            {% endfor %}
+        </ul>
+    </div>
 {% endblock %}

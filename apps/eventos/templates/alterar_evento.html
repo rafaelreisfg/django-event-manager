@@ -1,0 +1,18 @@
+{% extends 'base_eventos.html' %}
+{% block title %}Alterar dados do Evento{% endblock %}
+{% block content %}
+    <h1 class="mt-5">
+        Alterar dados do Evento
+    </h1>
+    <hr>
+    {% if error %}<p>{{ error }}</p>{% endif %}
+    <form action="{% url 'alterar_evento' evento.codigo_evento %}" method="POST">
+        {% csrf_token %}
+        {% include 'includes/form.html' %}
+        <div class="d-flex justify-content-start mt-5 mb-5">
+            <button type="submit" class="btn btn-primary">
+                Alterar
+            </button>
+        </div>
+    </form>
+{% endblock %}

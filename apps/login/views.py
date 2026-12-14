@@ -2,21 +2,28 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 
-# Create your views here.
-# TODO: revisar a view abaixo
-def index(request):
-    if request.user.is_authenticated:
-        return redirect('home')
 
+# Create your views here.
+# REVIEW: revisar a view abaixo
+def index(request):
+    # TODO: acrescentar o if abaixo
+    # if request.user.is_authenticated:
+    #     return redirect('home')
+    
     if request.method == 'POST':
         username = request.POST.get('username','').strip()
         password = request.POST.get('password','')
-        user = authenticate(request, username=username, password=password)
+        user = authenticate(request,username=username,password=password) # REVIEW: essa linha é necessária?
+
+        # REVIEW: trecho comentado abaixo é necessário?
         if user is not None:
-            auth_login(request,user)
+            auth_login(request, user)
             return redirect('home')
-        return render(request, 'index.html', {'error':'Nome do usuário ou senha inválidos'})
-    return render(request,'index.html')
+
+        return render(request, 'index.html',{
+            'error': "Nome do usuário ou senha inválidos."
+        })
+    return render(request, 'index.html')
 
 def novo_usuario(request):
     if request.method == 'POST':
@@ -25,13 +32,16 @@ def novo_usuario(request):
         username = request.POST.get('username','').strip()
         email = request.POST.get('email','').strip().lower()
         password = request.POST.get('password','')
-        confirm_password = request.POST.get('confirm_password')
-
+        confirm_password = request.POST.get('confirm_password','')
         if password != confirm_password:
-            return render(request, 'novo_usuario.html', {'error': "As senhas não são iguais"})
+            return render(request, 'novo_usuario.html',{
+                'error':"As senhas não são iguais."
+            })
 
         if User.objects.filter(username=username).exists():
-            return render(request, 'novo_usuario.html', {'error': "Este usuário já está cadastrado."})
+            return render(request, 'novo_usuario.html',{
+                'error':"Este usuário já está cadastrado."
+            })
 
         User.objects.create_user(
             first_name=first_name,

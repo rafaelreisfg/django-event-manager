@@ -7,7 +7,7 @@
     <form action="{% url 'novo_evento' %}" method="POST">
         {% csrf_token %}
         {% include 'includes/form.html' %}
-        <div class="d-flex justify-content-start- mt-5 mb-5">
+        <div class="d-flex justify-content-start mt-5 mb-5">
             <button type="submit" class="btn btn-primary">
                 Cadastrar
             </button>
