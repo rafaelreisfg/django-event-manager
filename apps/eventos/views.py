@@ -42,3 +42,9 @@ def alterar_evento(request, codigo_evento):
 @login_required
 def alterar_evento_sucesso(request):
     return render(request, "alterar_evento_sucesso.html")
+
+@login_required
+def excluir_evento(request, codigo_evento):
+    evento = Evento.objects.get(codigo_evento=codigo_evento)
+    evento.delete()
+    return redirect('home')
