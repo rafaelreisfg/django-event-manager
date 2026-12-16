@@ -27,12 +27,12 @@ DEBUG = True
 
 ALLOWED_HOSTS = [
     'localhost',
-    '127.0.0.1'
-    '.onrender.com',
+    '127.0.0.1',
+    'rafael-reis-sistema-django.onrender.com',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://*.onrender.com',
+    'https://rafael-reis-sistema-django.onrender.com',
 ]
 
 
