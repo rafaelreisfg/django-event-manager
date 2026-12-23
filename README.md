@@ -1,82 +1,148 @@
-# Event Horizon — Gestão de Eventos
+# Event Horizon — Event Management
 
-Aplicação web full-stack desenvolvida em **Django** para cadastro, organização e acompanhamento de eventos, com autenticação de usuários, painel com indicadores em tempo real, busca dinâmica e interface responsiva em tema escuro.
+Full-stack web application built with **Django** for creating, organizing, and tracking events, featuring user authentication, a dashboard with real-time summary metrics, live search, and a responsive dark-mode interface.
 
-**[Acessar aplicação ao vivo no Render](https://rafael-reis-sistema-django.onrender.com)**
+**[Live Demo on Render](https://rafael-reis-sistema-django.onrender.com)**
 
 ---
 
-## Sobre o projeto
+## About the Project
 
-O **Event Horizon** nasceu como um projeto acadêmico de desenvolvimento web com Django e foi refatorado para uma experiência completa com foco em usabilidade, segurança e visual moderno. O sistema substitui alertas nativos e rotas desprotegidas por feedback via `messages`, validações de formulário, proteção CSRF em ações críticas e uma interface própria em CSS puro (sem dependência de CDN do Bootstrap).
+**Event Horizon** started as an academic Django web development project and was refactored into a complete application focused on usability, security, and a modern SaaS-inspired interface. It replaces native browser alerts and unprotected routes with Django `messages` feedback, form validation, CSRF protection on critical actions, and a custom stylesheet built in pure CSS (no Bootstrap CDN dependency).
 
-> **Dica de visualização:** substitua este bloco por capturas de tela da tela de login e do painel de eventos.
+> **Screenshots:** replace this note with screenshots of your login page and events dashboard.
 > ```markdown
-> ![Tela de Login](docs/login.png)
-> ![Painel de Eventos](docs/painel.png)
+> ![Login Page](docs/login.png)
+> ![Events Dashboard](docs/dashboard.png)
 > ```
 
 ---
 
-## Funcionalidades
+## Features
 
-### Autenticação e contas
-- Cadastro de usuários com validação de campos obrigatórios, senha mínima de 6 caracteres, confirmação de senha e verificação de usuário/e-mail únicos (sem diferenciar maiúsculas de minúsculas).
-- Preservação dos dados digitados em caso de erro de validação no cadastro ou login.
-- Alternância para mostrar/ocultar senha nos formulários.
-- Redirecionamento automático para o painel quando o usuário já está autenticado.
-- Proteção de rotas com `@login_required` (`LOGIN_URL = 'index'`) e logout via formulário `POST` com token CSRF.
+### Authentication & Accounts
+- User registration with required-field validation, minimum 6-character password enforcement, password confirmation, and case-insensitive uniqueness checks for username and email.
+- Form input preservation when validation fails on login or registration.
+- Show/hide password toggle on authentication forms.
+- Automatic redirect to the dashboard for already authenticated users.
+- Route protection via `@login_required` (`LOGIN_URL = 'index'`) and `POST`-only logout protected with a CSRF token.
 
-### Gestão de eventos (CRUD)
-- **Painel resumo** com contadores de total de eventos, próximos, realizados e destaque do próximo compromisso na agenda.
-- **Listagem ordenada** por data e horário com badges dinâmicos de status (`Hoje`, `Próximo`, `Realizado`).
-- **Busca em tempo real** por nome ou local e **filtros por status** (`Todos`, `Próximos`, `Realizados`).
-- **Cadastro e edição** de eventos com preenchimento correto de data (`YYYY-MM-DD`) e horário (`HH:MM`).
-- **Exclusão segura** via requisição `POST` protegida por CSRF e modal de confirmação.
-- **Feedback ao usuário** por meio do framework `messages` do Django com alertas fecháveis e estado vazio amigável.
-- **Tratamento de erros** com `get_object_or_404` para IDs inexistentes.
+### Event Management (CRUD)
+- **Summary dashboard** displaying total events, upcoming events, past events, and a highlight card for the next scheduled event.
+- **Chronological listing** ordered by date and time with dynamic status badges (`Hoje` / Today, `Próximo` / Upcoming, `Realizado` / Past).
+- **Live search** by event name or location and **status filters** (`Todos` / All, `Próximos` / Upcoming, `Realizados` / Past).
+- **Create & edit forms** with proper date (`YYYY-MM-DD`) and time (`HH:MM`) formatting.
+- **Safe deletion** via CSRF-protected `POST` request with a confirmation modal.
+- **User feedback** powered by Django's `messages` framework with dismissible alerts and a friendly empty state.
+- **Error handling** with `get_object_or_404` for nonexistent event IDs.
 
-### Interface e design
-- Tema escuro (**Event Horizon**) com gradientes sutis, superfícies translúcidas, tipografia `Inter` e ícones SVG embutidos.
-- Layout responsivo adaptado para desktop, tablet e celular.
+### Interface & Design
+- Dark theme (**Event Horizon**) featuring subtle ambient gradients, translucent surfaces, `Inter` typography, and inline SVG icons.
+- Responsive layout tailored for desktop, tablet, and mobile screens.
 
 ---
 
-## Tecnologias utilizadas
+## Tech Stack
 
 - **Back-end:** Python 3, Django
-- **Banco de dados:** SQLite (`db_eventos.db`)
-- **Front-end:** HTML5, CSS3 (`static/css/styles.css`), JavaScript vanilla
-- **Produção e deploy:** Gunicorn, WhiteNoise, Render
+- **Database:** SQLite (`db_eventos.db`)
+- **Front-end:** HTML5, CSS3 (`static/css/styles.css`), vanilla JavaScript
+- **Production & Deployment:** Gunicorn, WhiteNoise, Render
 
 ---
 
-## Estrutura do projeto
+## Project Structure
 
 ```text
 ├── apps/
-│   ├── eventos/                # CRUD, formulários, views e templates de eventos
+│   ├── eventos/                # Event CRUD, forms, views, and templates
 │   │   ├── templates/
-│   │   │   ├── includes/       # header.html, footer.html e form.html
-│   │   │   └── ...             # base_eventos, home, novo/alterar e sucesso
+│   │   │   ├── includes/       # header.html, footer.html, and form.html
+│   │   │   └── ...             # base_eventos, home, create/edit, and success pages
 │   │   ├── forms.py
 │   │   ├── models.py
 │   │   ├── urls.py
 │   │   └── views.py
-│   └── login/                  # Autenticação, cadastro e logo
+│   └── login/                  # Authentication, registration, and brand logo
 │       ├── static/img/         # blackhole.png
-│       ├── templates/          # base_login, index, novo_usuario e sucesso
+│       ├── templates/          # base_login, index, novo_usuario, and success page
 │       ├── urls.py
 │       └── views.py
-├── config/                     # Configurações globais (settings, urls, wsgi)
-├── static/css/styles.css       # Folha de estilos global
-├── db_eventos.db               # Banco de dados SQLite
+├── config/                     # Global settings, URLs, and WSGI entrypoint
+├── static/css/styles.css       # Global stylesheet
+├── db_eventos.db               # SQLite database
 ├── manage.py
 └── requirements.txt
 ```
 
 ---
 
-## Como rodar localmente
+## Running Locally
 
-1. **Clone o repositório:**
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/rafaelreisfg/](https://github.com/rafaelreisfg/)<repository-name>.git
+   cd <repository-name>
+   ```
+
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv venv
+   ```
+   - **Windows (PowerShell):**
+     ```powershell
+     venv\Scripts\Activate.ps1
+     ```
+   - **Linux / macOS:**
+     ```bash
+     source venv/bin/activate
+     ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run migrations and start the development server:**
+   ```bash
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+5. Open `http://127.0.0.1:8000/` in your browser, create an account, and start managing events.
+
+---
+
+## Deployment on Render
+
+The project is configured for production deployment using `WhiteNoise` and `Gunicorn`.
+
+- **Build Command:**
+  ```bash
+  pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate
+  ```
+- **Start Command:**
+  ```bash
+  gunicorn config.wsgi:application
+  ```
+- **Environment Variables:**
+  - `SECRET_KEY`: dedicated secret key for production.
+  - `DEBUG`: optional (defaults to `False` when the `RENDER` environment variable is set by Render).
+  - `RENDER_EXTERNAL_HOSTNAME`: automatically populated by Render and added to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+
+> **Persistence note:** because the app uses SQLite on Render's ephemeral filesystem (free tier), any users or events created on the live site revert to the initial state of `db_eventos.db` after restarts or new deploys.
+
+---
+
+## Future Improvements
+
+- Migrate the production database to PostgreSQL (Neon, Supabase, or Render Postgres) for persistent storage.
+- Scope events to their owning user so each account has an isolated schedule.
+- Add pagination and configurable sorting to the events table.
+- Write automated tests covering authentication and CRUD flows.
+
+---
+
+## Author
+
+Developed by **Rafael Reis** — [GitHub](https://github.com/rafaelreisfg)
