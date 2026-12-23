@@ -1,16 +1,26 @@
 {% extends 'base_eventos.html' %}
 {% block title %}Novo Evento{% endblock %}
+
 {% block content %}
-    <h1 class="mt-5">Cadastrar Novo Evento</h1>
-    <hr>
-    {% if error %}<p>{{ error }}</p>{% endif %}
-    <form action="{% url 'novo_evento' %}" method="POST">
+  <div class="page-stack">
+    <div>
+      <a href="{% url 'home' %}" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Voltar para eventos
+      </a>
+      <h1 class="page-title">Cadastrar novo evento</h1>
+      <p class="page-subtitle">Preencha os detalhes abaixo para adicionar um evento à sua agenda.</p>
+    </div>
+
+    <section class="form-card">
+      <form action="{% url 'novo_evento' %}" method="POST" novalidate>
         {% csrf_token %}
         {% include 'includes/form.html' %}
-        <div class="d-flex justify-content-start mt-5 mb-5">
-            <button type="submit" class="btn btn-primary">
-                Cadastrar
-            </button>
+        <div class="form-actions">
+          <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Cadastrar evento</button>
         </div>
-    </form>
+      </form>
+    </section>
+  </div>
 {% endblock %}

@@ -1,2 +1,18 @@
-
+# Ambiente virtual
 venv/
+.venv/
+
+# Python (cache e arquivos compilados)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django (arquivos estáticos gerados pelo collectstatic)
+staticfiles/
+
+# Variáveis de ambiente locais
+.env
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db

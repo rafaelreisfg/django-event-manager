@@ -1,18 +1,29 @@
 {% extends 'base_eventos.html' %}
-{% block title %}Alterar dados do Evento{% endblock %}
+{% block title %}Editar Evento{% endblock %}
+
 {% block content %}
-    <h1 class="mt-5">
-        Alterar dados do Evento
-    </h1>
-    <hr>
-    {% if error %}<p>{{ error }}</p>{% endif %}
-    <form action="{% url 'alterar_evento' evento.codigo_evento %}" method="POST">
+  <div class="page-stack">
+    <div>
+      <a href="{% url 'home' %}" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        Voltar para eventos
+      </a>
+      <div class="page-title-row">
+        <h1 class="page-title">Editar evento</h1>
+        <span class="id-pill">#{{ evento.codigo_evento }}</span>
+      </div>
+      <p class="page-subtitle">Atualize as informações de <strong>{{ evento.nome }}</strong>.</p>
+    </div>
+
+    <section class="form-card">
+      <form action="{% url 'alterar_evento' evento.codigo_evento %}" method="POST" novalidate>
         {% csrf_token %}
         {% include 'includes/form.html' %}
-        <div class="d-flex justify-content-start mt-5 mb-5">
-            <button type="submit" class="btn btn-primary">
-                Alterar
-            </button>
+        <div class="form-actions">
+          <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Salvar alterações</button>
         </div>
-    </form>
+      </form>
+    </section>
+  </div>
 {% endblock %}

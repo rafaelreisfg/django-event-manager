@@ -1,26 +1,269 @@
 {% extends 'base_eventos.html' %}
-{% block title %}Home Page{% endblock %}
+{% block title %}Painel de Eventos{% endblock %}
+
 {% block content %}
-    <div class="row mt-5">
-        <h1>Olá, {{ user.username }}, bem vindo!</h1>
+  <div class="page-stack">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Olá, {{ user.first_name|default:user.username }}</h1>
+        <p class="page-subtitle">Acompanhe, edite e organize todos os eventos cadastrados em um só lugar.</p>
+      </div>
+      <a href="{% url 'novo_evento' %}" class="btn btn-primary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Novo evento
+      </a>
+    </header>
+
+    <section class="stats-grid" aria-label="Resumo dos eventos">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Total</span>
+          <span class="stat-icon stat-icon-indigo" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+        </div>
+        <div class="stat-value">{{ total_eventos }}</div>
+        <div class="stat-meta">Eventos registrados no sistema</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Próximos</span>
+          <span class="stat-icon stat-icon-emerald" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div class="stat-value">{{ proximos_count }}</div>
+        <div class="stat-meta">Hoje ou em datas futuras</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Realizados</span>
+          <span class="stat-icon stat-icon-slate" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          </span>
+        </div>
+        <div class="stat-value">{{ realizados_count }}</div>
+        <div class="stat-meta">Com data anterior a hoje</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Na agenda</span>
+          <span class="stat-icon stat-icon-amber" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </span>
+        </div>
+        {% if proximo_evento %}
+          <div class="stat-value-sm" title="{{ proximo_evento.nome }}">{{ proximo_evento.nome }}</div>
+          <div class="stat-meta">{{ proximo_evento.data_evento|date:"d/m/Y" }} às {{ proximo_evento.horario|time:"H:i" }}</div>
+        {% else %}
+          <div class="stat-value-sm">Agenda livre</div>
+          <div class="stat-meta">Nenhum evento futuro pendente</div>
+        {% endif %}
+      </article>
+    </section>
+
+    <section class="panel" aria-label="Lista de eventos">
+      {% if eventos %}
+        <div class="panel-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input
+              type="search"
+              id="event-search"
+              class="search-input"
+              placeholder="Buscar por nome ou local..."
+              aria-label="Buscar eventos"
+            >
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filtrar eventos por status">
+            <button type="button" class="filter-pill active" data-filter="all">Todos</button>
+            <button type="button" class="filter-pill" data-filter="upcoming">Próximos</button>
+            <button type="button" class="filter-pill" data-filter="past">Realizados</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="events-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Evento</th>
+                <th>Local</th>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Status</th>
+                <th class="col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody">
+              {% for evento in eventos %}
+                <tr
+                  class="event-row"
+                  data-status="{{ evento.filtro_grupo }}"
+                  data-search="{{ evento.nome|lower }} {{ evento.local|lower }}"
+                >
+                  <td class="cell-id">#{{ evento.codigo_evento }}</td>
+                  <td class="event-title">{{ evento.nome }}</td>
+                  <td class="cell-muted">
+                    <span class="cell-inline">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      {{ evento.local }}
+                    </span>
+                  </td>
+                  <td class="cell-muted">
+                    <span class="cell-inline">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                      {{ evento.data_evento|date:"d/m/Y" }}
+                    </span>
+                  </td>
+                  <td class="cell-muted">
+                    <span class="cell-inline">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      {{ evento.horario|time:"H:i" }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-badge status-{{ evento.status_key }}">{{ evento.status_label }}</span>
+                  </td>
+                  <td class="cell-actions">
+                    <div class="actions-group">
+                      <a href="{% url 'alterar_evento' evento.codigo_evento %}" class="btn-action btn-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        Editar
+                      </a>
+                      <button
+                        type="button"
+                        class="btn-action btn-delete"
+                        data-delete-url="{% url 'excluir_evento' evento.codigo_evento %}"
+                        data-evento-nome="{{ evento.nome }}"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        Excluir
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+              <tr id="no-results-row" class="no-results-row" hidden>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <p class="empty-title">Nenhum evento encontrado</p>
+                    <p class="empty-text">Tente outro termo de busca ou altere o filtro de status.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <h2 class="empty-title">Nenhum evento cadastrado ainda</h2>
+          <p class="empty-text">Comece criando o primeiro evento para visualizar datas, locais e status aqui no painel.</p>
+          <a href="{% url 'novo_evento' %}" class="btn btn-primary btn-sm">Cadastrar primeiro evento</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-icon-danger" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Fechar modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <h2 class="modal-title" id="delete-modal-title">Excluir evento?</h2>
+      <p class="modal-body">
+        Tem certeza que deseja excluir <strong id="delete-evento-nome"></strong>? Essa ação não pode ser desfeita.
+      </p>
+      <form id="delete-form" method="POST" action="">
+        {% csrf_token %}
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-danger btn-sm">Confirmar exclusão</button>
+        </div>
+      </form>
     </div>
-    <hr>
-    <div class="row mt-5">
-        <h2>Lista de eventos</h2>
-        <ul>
-            {% for evento in eventos %}
-                <li>
-                    {{ evento.codigo_evento }} |
-                    {{ evento.nome }} |
-                    {{ evento.local }} |
-                    {{ evento.data_evento|date:"d/m/Y" }} |
-                    {{ evento.horario }} |
-                    <a href="{% url 'alterar_evento' evento.codigo_evento %}">Alterar</a> |
-                    <a href="{% url 'excluir_evento' evento.codigo_evento %}">Excluir</a>
-                </li>
-            {% empty %}
-                <li>Nenhum evento cadastrado.</li>
-            {% endfor %}
-        </ul>
-    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    const searchInput = document.getElementById('event-search');
+    const filterButtons = document.querySelectorAll('.filter-pill');
+    const rows = document.querySelectorAll('.event-row');
+    const noResultsRow = document.getElementById('no-results-row');
+
+    let currentFilter = 'all';
+
+    function applyFilters() {
+      if (!rows.length) return;
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const matchesStatus = currentFilter === 'all' || row.dataset.status === currentFilter;
+        const matchesQuery = !query || (row.dataset.search || '').includes(query);
+        const show = matchesStatus && matchesQuery;
+        row.hidden = !show;
+        if (show) visibleCount += 1;
+      });
+
+      if (noResultsRow) {
+        noResultsRow.hidden = visibleCount > 0;
+      }
+    }
+
+    searchInput?.addEventListener('input', applyFilters);
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter || 'all';
+        applyFilters();
+      });
+    });
+
+    const modal = document.getElementById('delete-modal');
+    const deleteForm = document.getElementById('delete-form');
+    const deleteName = document.getElementById('delete-evento-nome');
+
+    function closeModal() {
+      if (modal) modal.hidden = true;
+    }
+
+    document.querySelectorAll('.btn-delete').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!modal || !deleteForm || !deleteName) return;
+        deleteForm.action = btn.dataset.deleteUrl || '';
+        deleteName.textContent = btn.dataset.eventoNome || 'este evento';
+        modal.hidden = false;
+      });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', closeModal);
+    });
+
+    modal?.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal && !modal.hidden) closeModal();
+    });
+  </script>
 {% endblock %}

@@ -1,8 +1,13 @@
 {% extends 'base_eventos.html' %}
-{% block title %}Evento alterado com sucesso{% endblock %}
+{% block title %}Evento atualizado{% endblock %}
+
 {% block content %}
-    <script>
-        alert('Evento alterado com sucesso');
-        window.location.href = "{% url 'home' %}"
-    </script>
+  <section class="success-card">
+    <div class="success-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+    </div>
+    <h1 class="page-title">Alterações salvas!</h1>
+    <p class="page-subtitle">Os dados do evento foram atualizados com sucesso.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary btn-full">Voltar para o painel</a>
+  </section>
 {% endblock %}
